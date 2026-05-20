@@ -43,6 +43,14 @@ impl Sessions {
         self.by_addr.get_mut(addr)
     }
 
+    pub fn peer_of(&self, id: SessionId) -> Option<SocketAddr> {
+        self.by_id.get(&id).copied()
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (SessionId, SocketAddr)> {
+        self.by_id.iter().map(|(id, addr)| (*id, *addr))
+    }
+
     pub fn add(&mut self, addr: SocketAddr) -> Option<SessionId> {
         if self.by_addr.len() >= self.capacity {
             return None;

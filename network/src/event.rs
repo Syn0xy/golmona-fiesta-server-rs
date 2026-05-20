@@ -1,5 +1,6 @@
 use crate::session::SessionId;
 
+#[derive(Debug)]
 pub enum NetworkEvent {
     Connected { id: SessionId, name: String },
     Disconnected { id: SessionId },

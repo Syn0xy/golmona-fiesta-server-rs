@@ -1,4 +1,4 @@
-#[derive(Default, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SessionId(u8);
 
 impl SessionId {

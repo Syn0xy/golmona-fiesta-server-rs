@@ -23,16 +23,21 @@ pub async fn run(config: ServerConfig) -> io::Result<ServerHandle> {
     let (event_tx, event_rx) = mpsc::unbounded_channel::<NetworkEvent>();
     let (command_tx, mut command_rx) = mpsc::unbounded_channel::<Command>();
 
+    println!("bound on {}", config.bind_addr);
+
     tokio::spawn(async move {
         loop {
-            let (len, addr) = socket.recv_from(&mut buf).await.unwrap();
+            tokio::select! {
+                res = socket.recv_from(&mut buf) => match res {
+                    Ok((len, addr)) => {
+                        datagram::on_datagram(&socket, &mut sessions, &buf[..len], addr, &event_tx).await;
+                    }
+                    Err(e) => eprintln!("recv_from failed: {e}")
+                },
 
-            let message = &buf[..len];
-
-            datagram::on_datagram(&socket, &mut sessions, message, addr, &event_tx).await;
-
-            if let Some(cmd) = command_rx.recv().await {
-                command::on_command(&socket, &sessions, cmd).await;
+                Some(cmd) = command_rx.recv() => {
+                    command::on_command(&socket, &sessions, cmd).await;
+                }
             }
         }
     });
