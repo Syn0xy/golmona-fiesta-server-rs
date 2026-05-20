@@ -11,7 +11,12 @@ members = [
 ]
 
 [workspace.dependencies]
-common = { path = "../common" }
-network = { path = "../network" }
+common = { path = "./common" }
+network = { path = "./network" }
+num_enum = "0.7.6"
+thiserror = "2.0.18"
+tokio = { version = "1.52.3", features = ["full"] }
 
 [dependencies]
+network.workspace = true
+tokio.workspace = true

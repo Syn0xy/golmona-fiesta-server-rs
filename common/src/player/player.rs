@@ -2,7 +2,7 @@
 use crate::space::SpaceId;
 
 pub struct Player {
-    name: String, // The player's name
+    name: String,                // The player's name
     crnt_space: Option<SpaceId>, // The player's current space
 }
 
