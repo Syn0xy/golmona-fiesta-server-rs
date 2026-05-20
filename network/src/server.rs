@@ -15,10 +15,10 @@ pub struct ServerHandle {
     pub command_tx: mpsc::UnboundedSender<Command>,
 }
 
-pub async fn run(config: ServerConfig) -> io::Result<ServerHandle> {
+pub async fn start(config: ServerConfig) -> io::Result<ServerHandle> {
     let socket = UdpSocket::bind(config.bind_addr).await?;
     let mut sessions = Sessions::new(config.max_sessions);
-    let mut buf = Vec::with_capacity(config.buffer_size);
+    let mut buf = vec![0; config.buffer_size];
 
     let (event_tx, event_rx) = mpsc::unbounded_channel::<NetworkEvent>();
     let (command_tx, mut command_rx) = mpsc::unbounded_channel::<Command>();

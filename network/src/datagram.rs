@@ -46,12 +46,12 @@ async fn on_hello(
     payload: &[u8],
     event_tx: &mpsc::UnboundedSender<NetworkEvent>,
 ) {
-    let Some(id) = sessions.add(addr) else {
+    let Some(id) = sessions.get_or_insert(addr) else {
         send(socket, addr, PacketType::Error, b"serveur full").await;
         return;
     };
 
-    print!("{addr} -> new session {id}");
+    println!("{addr} -> new session {id}");
 
     let _ = event_tx.send(NetworkEvent::Connected {
         id,

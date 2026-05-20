@@ -51,7 +51,11 @@ impl Sessions {
         self.by_id.iter().map(|(id, addr)| (*id, *addr))
     }
 
-    pub fn add(&mut self, addr: SocketAddr) -> Option<SessionId> {
+    pub fn get_or_insert(&mut self, addr: SocketAddr) -> Option<SessionId> {
+        if let Some(session) = self.by_addr.get(&addr) {
+            return Some(session.id);
+        }
+
         if self.by_addr.len() >= self.capacity {
             return None;
         }

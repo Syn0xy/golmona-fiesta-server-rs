@@ -4,7 +4,7 @@ use network::ServerConfig;
 
 #[tokio::main]
 async fn main() -> io::Result<()> {
-    let mut handle = network::run(ServerConfig {
+    let mut handle = network::start(ServerConfig {
         bind_addr: "127.0.0.1:3000".to_socket_addrs().unwrap().next().unwrap(),
         buffer_size: 1024,
         session_timeout: Duration::from_secs(5),
