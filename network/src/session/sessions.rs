@@ -10,8 +10,8 @@ pub struct Sessions {
     capacity: usize,
     by_addr: HashMap<SocketAddr, Session>,
     by_id: HashMap<SessionId, SocketAddr>,
-    next: Option<SessionId>,
-    free: Vec<SessionId>,
+    next_id: Option<SessionId>,
+    free_ids: Vec<SessionId>,
 }
 
 impl Sessions {
@@ -20,18 +20,18 @@ impl Sessions {
             capacity,
             by_addr: Default::default(),
             by_id: Default::default(),
-            next: Some(Default::default()),
-            free: Default::default(),
+            next_id: Some(Default::default()),
+            free_ids: Default::default(),
         }
     }
 
     fn next_id(&mut self) -> Option<SessionId> {
-        if let Some(id) = self.free.pop() {
+        if let Some(id) = self.free_ids.pop() {
             return Some(id);
         }
 
-        let id = self.next?;
-        self.next = id.next();
+        let id = self.next_id?;
+        self.next_id = id.next();
         Some(id)
     }
 
@@ -43,7 +43,7 @@ impl Sessions {
         self.by_addr.get_mut(addr)
     }
 
-    pub fn peer_of(&self, id: SessionId) -> Option<SocketAddr> {
+    pub fn addr_of(&self, id: SessionId) -> Option<SocketAddr> {
         self.by_id.get(&id).copied()
     }
 
@@ -69,17 +69,23 @@ impl Sessions {
     pub fn remove(&mut self, addr: SocketAddr) -> Option<SessionId> {
         let session = self.by_addr.remove(&addr)?;
         self.by_id.remove(&session.id)?;
-        self.free.insert(0, session.id);
+        self.free_ids.insert(0, session.id);
         Some(session.id)
     }
 
-    pub fn remove_inactive_sessions(&mut self, timeout: Duration) -> Vec<SessionId> {
+    pub fn evict_inactive(&mut self, timeout: Duration) -> Vec<SessionId> {
         let now = Instant::now();
 
-        self.by_addr
+        let addrs = self
+            .by_addr
             .iter()
             .filter(|(_, session)| (now - session.last_seen) >= timeout)
-            .map(|(_, session)| session.id)
+            .map(|(addr, _)| *addr)
+            .collect::<Vec<_>>();
+
+        addrs
+            .into_iter()
+            .filter_map(|addr| self.remove(addr))
             .collect()
     }
 }

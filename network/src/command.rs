@@ -19,7 +19,7 @@ pub enum Command {
 pub async fn on_command(socket: &UdpSocket, sessions: &Sessions, command: Command) {
     match command {
         Command::Send { to, payload } => {
-            if let Some(addr) = sessions.peer_of(to) {
+            if let Some(addr) = sessions.addr_of(to) {
                 let packet = packet::encode(PacketType::Data, &payload);
                 let _ = socket.send_to(&packet, addr);
             }

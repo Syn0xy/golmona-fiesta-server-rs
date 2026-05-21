@@ -58,7 +58,7 @@ async fn on_hello(
         name: String::from_utf8_lossy(payload).to_string(),
     });
 
-    send(socket, addr, PacketType::HelloAck, &id.get().to_le_bytes()).await;
+    send(socket, addr, PacketType::HelloAck, &id.get().to_be_bytes()).await;
 }
 
 async fn on_bye(
