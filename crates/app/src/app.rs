@@ -6,13 +6,10 @@ use ws_server::{
     event::{Inbound, IntoOutbound},
 };
 
-use crate::event::{
-    peer::{EI_RoomEvent, PeerEvent},
-    server::{EO_PlayerEvent, EO_RoomEvent},
-};
+use crate::event::{peer, server};
 
 pub struct App {
-    rooms: Rooms<PeerEvent, GolmonaFiestaContext>,
+    rooms: Rooms<peer::PeerEvent, GolmonaFiestaContext>,
 }
 
 impl App {
@@ -52,7 +49,7 @@ impl App {
 
                     server
                         .send(
-                            EO_PlayerEvent::PlayerConnected {
+                            server::PlayerEvent::PlayerConnected {
                                 player_id,
                                 player_name,
                             }
@@ -64,15 +61,17 @@ impl App {
                     log::info!("{peer_id:?} disconnected");
 
                     server
-                        .send(EO_PlayerEvent::PlayerDisconnected { player_id: peer_id }.to_all())
+                        .send(
+                            server::PlayerEvent::PlayerDisconnected { player_id: peer_id }.to_all(),
+                        )
                         .await;
                 }
                 Inbound::Data { peer_id, event } => {
                     let _player_id = peer_id;
 
                     match event {
-                        PeerEvent::Room(event) => match event {
-                            EI_RoomEvent::CreateRoom => {
+                        peer::PeerEvent::Room(event) => match event {
+                            peer::RoomEvent::CreateRoom => {
                                 log::debug!("request create room");
 
                                 let room_server = match WsServer::bind_ephemeral(
@@ -101,10 +100,13 @@ impl App {
                                 );
 
                                 server
-                                    .send(EO_RoomEvent::RoomCreated { room_id, room_addr }.to_all())
+                                    .send(
+                                        server::RoomEvent::RoomCreated { room_id, room_addr }
+                                            .to_all(),
+                                    )
                                     .await;
                             }
-                            EI_RoomEvent::DeleteRoom(room_id) => {
+                            peer::RoomEvent::DeleteRoom(room_id) => {
                                 if let Some(room) = rooms.remove(room_id) {
                                     log::info!("room {room_id:?} deleted by {peer_id:?}");
                                     room.stop();
@@ -114,7 +116,7 @@ impl App {
                                     );
                                 }
                             }
-                            EI_RoomEvent::JoinRoom(room_id) => {
+                            peer::RoomEvent::JoinRoom(room_id) => {
                                 log::warn!("join room not implemented yet ({room_id:?})");
                             }
                         },
