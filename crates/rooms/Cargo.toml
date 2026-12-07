@@ -1,0 +1,10 @@
+[package]
+name = "rooms"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+game.workspace = true
+id-pooler.workspace = true
+ws-server.workspace = true
+serde.workspace = true

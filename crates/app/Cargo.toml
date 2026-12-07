@@ -1,0 +1,14 @@
+[package]
+name = "app"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+game.workspace = true
+rooms.workspace = true
+id-pooler.workspace = true
+ws-server.workspace = true
+env_logger.workspace = true
+log.workspace = true
+serde.workspace = true
+tokio.workspace = true

@@ -1,1 +1,0 @@
-# golmona-fiesta-server-rs

@@ -1,0 +1,8 @@
+[package]
+name = "game"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+id-pooler.workspace = true
+serde.workspace = true
