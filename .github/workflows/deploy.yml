@@ -1,0 +1,21 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Récupérer le nouveau code
+        run: git -C /opt/golmona-fiesta-server-rs pull --ff-only
+
+      - name: Redémarrer le programme
+        working-directory: /opt/golmona-fiesta-server-rs
+        run: docker compose up -d --force-recreate

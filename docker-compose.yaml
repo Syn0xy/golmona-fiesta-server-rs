@@ -1,0 +1,21 @@
+name: golmona-fiesta-server
+
+services:
+    app:
+        image: rust:1-bookworm
+        working_dir: /app
+        command: cargo run --release --locked
+        restart: unless-stopped
+        environment:
+            CARGO_TARGET_DIR: /cargo-target
+            volumes:
+            - ./:/app
+            - cargo-registry:/usr/local/cargo/registry
+            - cargo-target:/cargo-target
+        ports:
+            - "25252:25252"
+# env_file: .env
+
+volumes:
+    cargo-registry:
+    cargo-target:
