@@ -4,7 +4,7 @@ services:
     app:
         image: rust:1-bookworm
         working_dir: /app
-        command: cargo run --release --locked
+        command: cargo run --release --locked -- 0.0.0.0 25252
         restart: unless-stopped
         environment:
             CARGO_TARGET_DIR: /cargo-target
