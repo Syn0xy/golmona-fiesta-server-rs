@@ -4,14 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [workspace]
-members = [
-    "common",
-    "network",
-    "."
-]
+# members = ["common", "network", "."]
+members = ["network", "."]
 
 [workspace.dependencies]
-common = { path = "./common" }
+# common = { path = "./common" }
 network = { path = "./network" }
 num_enum = "0.7.6"
 thiserror = "2.0.18"
